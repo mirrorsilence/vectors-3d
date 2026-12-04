@@ -3,15 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Векторы в пространстве · 10 класс</title>
+<title>Лаборатория · Vector Quest</title>
 <link rel="stylesheet" href="./style.css">
 <script defer src="./tasks.js"></script>
 <script defer src="./app.js"></script>
 </head>
-<body>
-<header><a class="brand" href="#">↗ Геометрия / 10</a><nav aria-label="Разделы"><a href="#lab">Лаборатория</a><a href="#theory">Теория</a><a href="#practice">Задачи</a></nav></header>
-<main>
-<section class="intro"><p class="eyebrow">ГЕОМЕТРИЯ · 10 КЛАСС</p><h1>Векторы<br>в пространстве<span>.</span></h1><p>Поверни систему координат, измени положение точек и проследи, как меняются направление и длина вектора.</p></section>
+<body><header><a class="brand" href="./index.html">◇ VECTOR QUEST</a><nav aria-label="Разделы"><a href="./index.html" aria-current="page">Лаборатория</a><a href="./theory.html">Теория</a><a href="./practice.html">Задачи</a></nav></header><main><section class="intro"><p class="eyebrow">10.4А · ПОЛИГОН</p><h1>Векторы в пространстве<span>.</span></h1><p>Поверни систему координат, измени положение точек и проследи, как меняются направление и длина вектора.</p></section>
 <section id="lab" aria-label="Лаборатория векторов" class="lab">
 <div class="stage">
 <div class="stage-head"><h2>Система координат</h2><div class="views" aria-label="Вид"><button data-view="3D" aria-pressed="true">3D</button><button data-view="XY" aria-pressed="false">xy</button><button data-view="XZ" aria-pressed="false">xz</button><button data-view="YZ" aria-pressed="false">yz</button></div></div>
@@ -20,35 +17,11 @@
 </div>
 <aside class="panel">
 <h2>Настройки</h2>
-<div class="modes"><button data-mode="points" aria-pressed="true">Точки A и B</button><button data-mode="vectors" aria-pressed="false">Два вектора</button></div>
+<div class="modes"><button data-mode="points" aria-pressed="true">Точки A и B</button><button data-mode="vectors" aria-pressed="false">Два вектора</button><button data-mode="basis" aria-pressed="false">Базис i, j, k</button></div>
 <div id="inputs"></div>
 <div class="toggles"><label><input type="checkbox" id="grid" checked> Сетка</label><label><input type="checkbox" id="guides" checked> Построение</label></div>
 <div id="readout" class="readout" aria-live="polite"></div>
 <div id="presets" class="presets"></div>
 </aside>
 </section>
-<section id="theory"><h2>Цели и формулы</h2><p class="section-intro">Открой тему, чтобы увидеть, что нужно уметь и с чего начать.</p>
-<div class="theory">
-<details><summary>Оси и точки · 10.4.5</summary><p>Три взаимно перпендикулярные оси пересекаются в начале координат. Запись <math><mi>A</mi><mo>(</mo><mn>2</mn><mo>;</mo><mo>−</mo><mn>1</mn><mo>;</mo><mn>3</mn><mo>)</mo></math> означает шаг на 2 вдоль x, на −1 вдоль y и на 3 вдоль z. На виде xy высота z скрыта проекцией.</p></details>
-<details><summary>Длина и равенство векторов · 10.4.1, 10.4.7, 10.4.12</summary><p>Расстояние между A и B равно длине вектора AB. Два вектора равны, если равны все их соответствующие координаты.</p><div class="formula"><math><mo>|</mo><mover accent="true"><mi>AB</mi><mo>→</mo></mover><mo>|</mo><mo>=</mo><msqrt><msup><mi>uₓ</mi><mn>2</mn></msup><mo>+</mo><msup><mi>uᵧ</mi><mn>2</mn></msup><mo>+</mo><msup><mi>u𝓏</mi><mn>2</mn></msup></msqrt></math></div></details>
-<details><summary>Координаты вектора · 10.4.11–10.4.12</summary><p>Вычитай координаты начала из координат конца по каждой оси. Полученные три числа показывают шаги вдоль единичных векторов i, j, k.</p><div class="formula"><math><mover accent="true"><mi>AB</mi><mo>→</mo></mover><mo>=</mo><mo>(</mo><msub><mi>x</mi><mi>B</mi></msub><mo>−</mo><msub><mi>x</mi><mi>A</mi></msub><mo>;</mo><msub><mi>y</mi><mi>B</mi></msub><mo>−</mo><msub><mi>y</mi><mi>A</mi></msub><mo>;</mo><msub><mi>z</mi><mi>B</mi></msub><mo>−</mo><msub><mi>z</mi><mi>A</mi></msub><mo>)</mo></math></div></details>
-<details><summary>Сложение и умножение на число · 10.4.2, 10.4.13</summary><p>Складывай соответствующие координаты. Для правила треугольника перенеси начало второго вектора в конец первого. При умножении на отрицательное число направление меняется на противоположное.</p><div class="formula"><math><mi>k</mi><mover accent="true"><mi>u</mi><mo>→</mo></mover><mo>=</mo><mo>(</mo><mi>k</mi><msub><mi>u</mi><mi>x</mi></msub><mo>;</mo><mi>k</mi><msub><mi>u</mi><mi>y</mi></msub><mo>;</mo><mi>k</mi><msub><mi>u</mi><mi>z</mi></msub><mo>)</mo></math></div></details>
-<details><summary>Коллинеарность и компланарность · 10.4.3</summary><p>Коллинеарные ненулевые векторы параллельны. Один получается умножением другого на число. Компланарные векторы можно разместить в одной плоскости, перенеся их в общее начало. Например, три вектора с нулевой координатой z лежат в плоскости xy.</p></details>
-<details><summary>Середина и деление отрезка · 10.4.8–10.4.9</summary><p>Для середины найди среднее арифметическое по каждой оси. Если P делит AB в отношении AP : PB = m : n, пройди долю m/(m+n) пути от A к B.</p><div class="formula"><math><msub><mi>x</mi><mi>P</mi></msub><mo>=</mo><msub><mi>x</mi><mi>A</mi></msub><mo>+</mo><mfrac><mi>m</mi><mrow><mi>m</mi><mo>+</mo><mi>n</mi></mrow></mfrac><mo>(</mo><msub><mi>x</mi><mi>B</mi></msub><mo>−</mo><msub><mi>x</mi><mi>A</mi></msub><mo>)</mo></math></div></details>
-<details><summary>Скалярное произведение и угол · 10.4.4, 10.4.16–10.4.18</summary><p>Умножь соответствующие координаты и сложи результаты. Для двух ненулевых векторов нулевое скалярное произведение означает перпендикулярность. Угол с нулевым вектором не определён.</p><div class="formula"><math><mover accent="true"><mi>u</mi><mo>→</mo></mover><mo>⋅</mo><mover accent="true"><mi>v</mi><mo>→</mo></mover><mo>=</mo><msub><mi>u</mi><mi>x</mi></msub><msub><mi>v</mi><mi>x</mi></msub><mo>+</mo><msub><mi>u</mi><mi>y</mi></msub><msub><mi>v</mi><mi>y</mi></msub><mo>+</mo><msub><mi>u</mi><mi>z</mi></msub><msub><mi>v</mi><mi>z</mi></msub></math></div></details>
-</div></section>
-<section id="practice"><h2>Практика</h2><p class="section-intro">Выбери тему и реши задачу. Примеры с координатами можно сразу открыть в лаборатории.</p>
-<div class="practice">
-<div class="toolbar"><label>Тема <select id="topic"><option value="all">Все темы</option></select></label><button id="next">Следующая →</button></div>
-<p id="counter" class="eyebrow"></p><h3 id="question"></h3><button id="inLab">Открыть данные в лаборатории ↗</button>
-<form id="answerForm"><div id="answerFields"></div><button class="primary">Проверить</button></form>
-<p id="feedback" role="status"></p>
-<details id="solution"><summary>Показать решение</summary><p id="solutionText"></p></details>
-</div>
-</section>
-<footer><h2>Источники задач</h2><p>Задачи составлены по типам упражнений из этих материалов. Числа и условия для тренажёра подобраны отдельно.</p><ul>
-<li><a href="https://sabaqlab.kz/ru/lessons/geometry/10-emn/koordinaty-vektora-v-prostranstve-10-emn-3-6/">SabaqLab · Координаты вектора, 10 класс</a></li>
-<li><a href="https://assets.openstax.org/oscms-prodcms/media/documents/calculus-volume-3-4.4-previous.pdf">OpenStax · Calculus Volume 3, §2.2–2.3</a></li>
-<li><a href="https://math.libretexts.org/Bookshelves/Calculus/Calculus_(OpenStax)/12:_Vectors_in_Space/12.03:_The_Dot_Product/12.3E:_Exercises_for_Section_12.3">LibreTexts · Упражнения на скалярное произведение</a></li></ul></footer>
-</main>
-</body></html>
+</main></body></html>

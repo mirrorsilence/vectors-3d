@@ -5,6 +5,7 @@ const ctx = scene.getContext('2d');
 const colors = {a:'#76bbff', b:'#ffae71', result:'#61f0cf', x:'#ff8492', y:'#95ecac', z:'#9dbaff'};
 const state = {mode:'points',a:[-2,-1,0],b:[2,2,3],operation:'sum',factor:2,view:'3D',yaw:-0.62,pitch:0.5,zoom:1};
 const axes = ['x','y','z'];
+const basisNames = ['i','j','k'];
 const unit = (i, v=1) => origin.map((_,j)=>i===j ? v : 0);
 const coordinate = n => Math.max(-8,Math.min(8,n));
 
@@ -18,6 +19,10 @@ function project([x,y,z]) {
 
 function geometry() {
   const {a,b,mode,operation,factor} = state;
+  if (mode === 'basis') {
+    const basis = axes.map((axis,i)=>[origin,unit(i),colors[axis],basisNames[i]]);
+    return {arrows:[...basis,[origin,a,colors.result,'v']],points:[]};
+  }
   if (mode === 'points') return {arrows:[[a,b,colors.result,'AB']], points:[[a,'A',colors.a],[b,'B',colors.b]]};
   const arrows = [[origin,a,colors.a,'u'],[origin,b,colors.b,'v']];
   if (operation === 'sum') arrows.push([origin,add(a,b),colors.result,'u + v']);
@@ -33,7 +38,7 @@ function draw() {
   scene.height = Math.round(h*density);
   ctx.setTransform(scene.width/w,0,0,scene.height/h,0,0);
   const {arrows,points} = geometry();
-  const radius = Math.max(4,...arrows.flatMap(([a,b])=>[...a,...b]).map(Math.abs));
+  const radius = Math.max(state.mode==='basis'?2:4,...arrows.flatMap(([a,b])=>[...a,...b]).map(Math.abs));
   const extent = radius + 1;
   const visibleAxes = {XY:[0,1],XZ:[0,2],YZ:[1,2],'3D':[0,1,2]}[state.view];
   const projectedAxes = visibleAxes.flatMap(i=>[project(unit(i,extent)),project(unit(i,-extent))]);
@@ -123,7 +128,11 @@ function draw() {
   text('O',screen(origin),'#d6e2f6',-13,14);
   if ($('guides').checked) {
     const {a,b,mode,operation} = state;
-    if (mode==='points') {
+    if (mode==='basis') {
+      const start=[a[0],0,0], floor=[a[0],a[1],0];
+      [[origin,start,colors.x],[start,floor,colors.y],[floor,a,colors.z]].forEach(([p,q,c])=>
+        line(screen(p),screen(q),c,2.5,[6,4]));
+    } else if (mode==='points') {
       const elbow=[b[0],a[1],a[2]], floor=[b[0],b[1],a[2]];
       [[a,elbow,colors.x],[elbow,floor,colors.y],[floor,b,colors.z]].forEach(([p,q,c])=>
         line(screen(p),screen(q),c,1.8,[5,5]));
@@ -147,7 +156,10 @@ function draw() {
       }
     }
   }
-  arrows.forEach(([a,b,c,label])=>arrow(a,b,c,3.5,state.mode==='points'?'':label));
+  arrows.forEach(([a,b,c,label])=>{
+    if (state.mode==='basis' && basisNames.includes(label) && Math.hypot(...project(b))<0.001) return;
+    arrow(a,b,c,3.5,state.mode==='points'?'':label);
+  });
   points.forEach(([p,label,c],i)=>{
     circle(screen(p),c,5);
     text(label,screen(p),c,8,i===0?-10:17,16);
@@ -159,11 +171,23 @@ function draw() {
 
 const vector = name => '<mover accent="true"><mi>'+name+'</mi><mo>→</mo></mover>';
 const math = (lhs,rhs) => '<math>'+lhs+'<mo>=</mo><mtext>'+rhs+'</mtext></math>';
+function lengthFormula(name, a) {
+  const squares=a.map(n=>'<msup><mrow><mo>(</mo><mtext>'+fmt(n)+'</mtext><mo>)</mo></mrow><mn>2</mn></msup>').join('<mo>+</mo>');
+  const length=norm(a);
+  const rounded=Number(length.toFixed(2));
+  return '<math><mo>|</mo>'+vector(name)+'<mo>|</mo><mo>=</mo><msqrt>'+squares+'</msqrt><mo>'+
+    (Math.abs(length-rounded)<1e-10?'=':'≈')+'</mo><mtext>'+fmt(length)+'</mtext></math>';
+}
 function update() {
   const {a,b,mode,operation,factor} = state;
-  if (mode==='points') {
+  if (mode==='basis') {
+    const decomposition=a.map((n,i)=>(i && n>=0?' + ':i?' − ':n<0?'−':'')+fmt(Math.abs(n))+basisNames[i]).join('');
+    $('readout').innerHTML='<p>'+math(vector('v'),decomposition)+'</p><p>'+lengthFormula('v',a)+'</p>'+
+      '<p><b class="axis-x">i</b> вдоль +x → (1; 0; 0)</p><p><b class="axis-y">j</b> вдоль +y → (0; 1; 0)</p><p><b class="axis-z">k</b> вдоль +z → (0; 0; 1)</p>'+
+      '<p>Все три начинаются в O, длина каждой — 1.</p><p>'+(a[2]===0?'v лежит в плоскости i и j.':'v выходит из плоскости i и j. Для разложения нужна компонента вдоль k.')+'</p>';
+  } else if (mode==='points') {
     const ab = sub(b,a);
-    $('readout').innerHTML = '<p>'+math(vector('AB'),triple(ab))+'</p><p>'+math('<mo>|</mo>'+vector('AB')+'<mo>|</mo>',fmt(norm(ab)))+'</p>'
+    $('readout').innerHTML = '<p>'+math(vector('AB'),triple(ab))+'</p><p>'+lengthFormula('AB',ab)+'</p>'
       +(norm(ab)===0?'<p>Точки совпадают. Получился нулевой вектор.</p>':'<p>Пунктир показывает шаги по осям.</p>');
   } else {
     const theta=angle(a,b);
@@ -179,7 +203,7 @@ function update() {
 function activate(mode) {
   state.mode = mode;
   document.querySelectorAll('[data-mode]').forEach(button=>button.setAttribute('aria-pressed',button.dataset.mode===mode));
-  const names = mode==='points'?['A','B']:['u','v'];
+  const names = mode==='basis'?['v']:mode==='points'?['A','B']:['u','v'];
   $('inputs').innerHTML=names.map((name,i)=>'<fieldset><legend class="'+(i?'b':'a')+'">'+name+'</legend><div class="coordinates">'+
     axes.map((axis,j)=>'<label>'+axis+' <input aria-label="'+name+', '+axis+'" type="number" inputmode="decimal" min="-8" max="8" step="any" data-key="'+(i?'b':'a')+'" data-axis="'+j+'" value="'+(i?state.b:state.a)[j]+'"></label>').join('')+
     '</div></fieldset>').join('');
@@ -188,7 +212,9 @@ function activate(mode) {
     $('operation').value=state.operation;
     $('factorLabel').hidden=state.operation!=='scale';
   }
-  $('presets').innerHTML=mode==='points'
+  $('presets').innerHTML=mode==='basis'
+    ? '<button data-preset="plane">В плоскости</button><button data-preset="spaceBasis">В пространстве</button>'
+    : mode==='points'
     ? '<button data-preset="space">Пример AB</button><button data-preset="box">Диагональ</button>'
     : '<button data-preset="right">Угол 90°</button><button data-preset="parallel">Коллинеарные</button>';
   update();
@@ -202,7 +228,7 @@ function setView(view, reset=false) {
   draw();
 }
 document.querySelectorAll('[data-view]').forEach(button=>button.onclick=()=>setView(button.dataset.view));
-document.querySelectorAll('[data-mode]').forEach(button=>button.onclick=()=>activate(button.dataset.mode));
+document.querySelectorAll('[data-mode]').forEach(button=>button.onclick=()=>button.dataset.mode==='basis'?loadExample({mode:'basis',a:[2,-1,2],b:state.b}):activate(button.dataset.mode));
 $('reset').onclick=()=>setView('3D',true);
 $('plus').onclick=()=>{state.zoom=Math.min(2,state.zoom*1.18);draw();};
 $('minus').onclick=()=>{state.zoom=Math.max(0.45,state.zoom/1.18);draw();};
@@ -223,6 +249,8 @@ $('inputs').addEventListener('change',({target})=>{
   if (target.dataset.key) target.value=state[target.dataset.key][target.dataset.axis];
 });
 const presets = {
+  plane:{a:[2,-1,0],b:origin},
+  spaceBasis:{a:[2,-1,2],b:origin},
   space:{a:[-2,-1,0],b:[2,2,3]},
   box:{a:[0,0,0],b:[2,3,4]},
   right:{a:[2,1,1],b:[-1,1,1],operation:'angle'},
@@ -261,45 +289,10 @@ scene.onkeydown=e=>{
 };
 new ResizeObserver(draw).observe(scene);
 
-Object.entries(topics).forEach(([id,label])=>$('topic').add(new Option(label,id)));
-let pool, index;
-function showTask() {
-  const task=pool[index];
-  $('counter').textContent='Задача '+(index+1)+' из '+pool.length;
-  $('question').textContent=task.question;
-  $('solutionText').textContent=task.solution;
-  $('solution').open=false;
-  $('feedback').textContent='';
-  $('answerFields').replaceChildren(...task.answer.map((_,i)=>{
-    const label=document.createElement('label');
-    label.textContent=task.answer.length===1?'Ответ':axes[i];
-    const input=document.createElement('input');
-    input.type='number';
-    input.step='any';
-    input.inputMode='decimal';
-    input.required=true;
-    label.append(input);
-    return label;
-  }));
-}
-function filter() {
-  pool=taskBank.filter(task=>$('topic').value==='all' || task.topic===$('topic').value);
-  index=0;
-  showTask();
-}
-$('topic').onchange=filter;
-$('next').onclick=()=>{index=(index+1)%pool.length;showTask();};
-$('inLab').onclick=()=>{loadExample(pool[index].setup);location.hash='lab';};
-$('answerForm').onsubmit=e=>{
-  e.preventDefault();
-  const task=pool[index];
-  const answer=Array.from($('answerFields').querySelectorAll('input'),input=>input.valueAsNumber);
-  const matches=expected=>expected.every((value,i)=>Math.abs(value-answer[i])<=0.005000001);
-  const correct=matches(task.answer);
-  const mistake=task.mistakes?.find(item=>matches(item.answer));
-  const feedback=$('feedback');
-  feedback.className=correct?'good':'retry';
-  feedback.textContent=correct?'Верно.':mistake?.hint??'Пока не сходится. Сверь координаты или открой решение.';
-};
-activate('points');
-filter();
+
+const params=new URLSearchParams(location.search);
+const taskIndex=params.get('task');
+const example=taskIndex!==null && /^\d+$/.test(taskIndex) ? taskBank[Number(taskIndex)]?.setup : null;
+if (params.get('mode')==='basis') loadExample({mode:'basis',...presets.spaceBasis});
+else activate('points');
+if (example) loadExample(example);
