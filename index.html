@@ -6,10 +6,16 @@
 <title>Лаборатория · Vector Quest</title>
 <link rel="stylesheet" href="./style.css">
 <script defer src="./tasks.js"></script>
+<script defer src="./diagrams.js"></script>
 <script defer src="./app.js"></script>
 </head>
 <body><header><a class="brand" href="./index.html">◇ VECTOR QUEST</a><nav aria-label="Разделы"><a href="./index.html" aria-current="page">Лаборатория</a><a href="./theory.html">Теория</a><a href="./practice.html">Задачи</a></nav></header><main><section class="intro"><p class="eyebrow">10.4А · ПОЛИГОН</p><h1>Векторы в пространстве<span>.</span></h1><p>Поверни систему координат, измени положение точек и проследи, как меняются направление и длина вектора.</p></section>
-<section id="lab" aria-label="Лаборатория векторов" class="lab">
+<section class="lesson-panel" id="lesson">
+<label for="lessonSelect">Тема лаборатории</label> <select id="lessonSelect"><option value="">Свободное построение</option></select>
+<p id="lessonText" aria-live="polite"></p><a id="lessonPractice" hidden>Задачи по теме →</a>
+<figure class="diagram" id="lessonDiagram" hidden><div id="lessonVariants" class="views" aria-label="Примеры"></div>
+<canvas id="lessonCanvas" role="img" aria-label="Эскиз учебного примера"></canvas><figcaption id="lessonCaption"></figcaption></figure>
+</section><section id="lab" aria-label="Лаборатория векторов" class="lab">
 <div class="stage">
 <div class="stage-head"><h2>Система координат</h2><div class="views" aria-label="Вид"><button data-view="3D" aria-pressed="true">3D</button><button data-view="XY" aria-pressed="false">xy</button><button data-view="XZ" aria-pressed="false">xz</button><button data-view="YZ" aria-pressed="false">yz</button></div></div>
 <canvas id="scene" tabindex="0" aria-label="График векторов. Стрелки клавиатуры поворачивают вид. Координаты доступны в панели рядом."></canvas>

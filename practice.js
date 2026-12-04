@@ -8,6 +8,7 @@ function showTask() {
   $('inLab').hidden=!task.setup;
   $('counter').textContent='Задача '+(index+1)+' из '+pool.length;
   $('question').textContent=task.question;
+  renderSketch(task);
   $('solutionText').textContent=task.solution;
   $('solution').open=false;
   $('feedback').textContent='';
@@ -43,6 +44,13 @@ $('answerForm').onsubmit=e=>{
   feedback.textContent=correct?'Верно.':mistake?.hint??'Пока не сходится. Сверь координаты или открой решение.';
 };
 
+function renderSketch(task) {
+  const diagram=taskDiagram(task);
+  drawDiagram($('taskCanvas'),diagram);
+  $('taskCaption').textContent=diagram.caption;
+  $('taskCanvas').setAttribute('aria-label',diagram.caption);
+}
+new ResizeObserver(()=>{if(pool) renderSketch(pool[index]);}).observe($('taskCanvas'));
 const topic = new URLSearchParams(location.search).get('topic');
 if (Object.hasOwn(topics,topic)) $('topic').value=topic;
 filter();

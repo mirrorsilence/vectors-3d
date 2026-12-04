@@ -69,3 +69,12 @@ input[type=number]{background:#19122b;color:var(--ink);border-color:#7d69a3}
 [hidden]{display:none!important}
 .readout p{overflow-x:auto}
 .readout math{white-space:nowrap}
+.lesson-panel{margin:0 0 16px;padding:12px 15px;border:1px solid var(--border);border-radius:11px;background:#251a3b}
+.lesson-panel label{font-weight:750;margin-right:6px}
+.lesson-panel select{max-width:100%}
+.lesson-panel p:empty{display:none}
+.diagram{margin:12px 0;background:#101d33;border:1px solid #47366b;border-radius:10px;overflow:hidden;color:#e6edff}
+.diagram canvas{display:block;min-height:0;height:clamp(240px,37vw,340px);touch-action:auto;cursor:default}
+.diagram figcaption,.diagram .views{padding:9px 12px}
+.diagram figcaption{border-top:1px solid #334661;font-size:.92rem}
+.lesson-links{display:flex;flex-wrap:wrap;gap:8px 18px}

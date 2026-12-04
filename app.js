@@ -24,9 +24,9 @@ function geometry() {
     return {arrows:[...basis,[origin,a,colors.result,'v']],points:[]};
   }
   if (mode === 'points') return {arrows:[[a,b,colors.result,'AB']], points:[[a,'A',colors.a],[b,'B',colors.b]]};
+  if (operation==='scale') return {arrows:[[origin,scale(a,factor),colors.result,'ku'],[origin,a,colors.a,'u']],points:[]};
   const arrows = [[origin,a,colors.a,'u'],[origin,b,colors.b,'v']];
   if (operation === 'sum') arrows.push([origin,add(a,b),colors.result,'u + v']);
-  if (operation === 'scale') arrows.push([origin,scale(a,factor),colors.result,'ku']);
   return {arrows,points:[]};
 }
 
@@ -158,7 +158,7 @@ function draw() {
   }
   arrows.forEach(([a,b,c,label])=>{
     if (state.mode==='basis' && basisNames.includes(label) && Math.hypot(...project(b))<0.001) return;
-    arrow(a,b,c,3.5,state.mode==='points'?'':label);
+    arrow(a,b,c,3.5,state.mode==='points'?'':state.operation==='scale' && state.mode==='vectors' && state.factor===1?'u = ku':label);
   });
   points.forEach(([p,label,c],i)=>{
     circle(screen(p),c,5);
@@ -189,11 +189,15 @@ function update() {
     const ab = sub(b,a);
     $('readout').innerHTML = '<p>'+math(vector('AB'),triple(ab))+'</p><p>'+lengthFormula('AB',ab)+'</p>'
       +(norm(ab)===0?'<p>Точки совпадают. Получился нулевой вектор.</p>':'<p>Пунктир показывает шаги по осям.</p>');
+  } else if (operation==='scale') {
+    const direction=norm(a)===0 || factor===0?'Получается нулевой вектор.':
+      factor>0?'Векторы сонаправлены.':'Векторы противоположно направлены.';
+    $('readout').innerHTML='<p class="a">'+math(vector('u'),triple(a))+'</p><p>'+
+      math('<mi>k</mi>'+vector('u'),triple(scale(a,factor)))+'</p><p>'+direction+'</p>';
   } else {
     const theta=angle(a,b);
     const results = {
       sum:math(vector('u')+'<mo>+</mo>'+vector('v'),triple(add(a,b))),
-      scale:math('<mi>k</mi>'+vector('u'),triple(scale(a,factor))),
       angle:math(vector('u')+'<mo>⋅</mo>'+vector('v'),fmt(dot(a,b)))+' · '+(theta===null?'угол не определён':fmt(theta)+'°')
     };
     $('readout').innerHTML='<p class="a">'+math(vector('u'),triple(a))+'</p><p class="b">'+math(vector('v'),triple(b))+'</p><p>'+results[operation]+'</p>';
@@ -204,13 +208,14 @@ function activate(mode) {
   state.mode = mode;
   document.querySelectorAll('[data-mode]').forEach(button=>button.setAttribute('aria-pressed',button.dataset.mode===mode));
   const names = mode==='basis'?['v']:mode==='points'?['A','B']:['u','v'];
-  $('inputs').innerHTML=names.map((name,i)=>'<fieldset><legend class="'+(i?'b':'a')+'">'+name+'</legend><div class="coordinates">'+
+  $('inputs').innerHTML=names.map((name,i)=>'<fieldset'+(i?' id="secondVector"':'')+'><legend class="'+(i?'b':'a')+'">'+name+'</legend><div class="coordinates">'+
     axes.map((axis,j)=>'<label>'+axis+' <input aria-label="'+name+', '+axis+'" type="number" inputmode="decimal" min="-8" max="8" step="any" data-key="'+(i?'b':'a')+'" data-axis="'+j+'" value="'+(i?state.b:state.a)[j]+'"></label>').join('')+
     '</div></fieldset>').join('');
   if (mode==='vectors') {
     $('inputs').insertAdjacentHTML('beforeend','<label>Действие <select id="operation"><option value="sum">Сложение</option><option value="scale">Умножение на число</option><option value="angle">Скалярное и угол</option></select></label> <label id="factorLabel">k <input id="factor" type="number" min="-4" max="4" step="any" value="'+state.factor+'"></label>');
     $('operation').value=state.operation;
     $('factorLabel').hidden=state.operation!=='scale';
+    $('secondVector').hidden=state.operation==='scale';
   }
   $('presets').innerHTML=mode==='basis'
     ? '<button data-preset="plane">В плоскости</button><button data-preset="spaceBasis">В пространстве</button>'
@@ -237,6 +242,7 @@ $('inputs').addEventListener('input',({target})=>{
   if (target.id==='operation') {
     state.operation=target.value;
     $('factorLabel').hidden=state.operation!=='scale';
+    $('secondVector').hidden=state.operation==='scale';
   } else {
     if (!Number.isFinite(target.valueAsNumber)) return;
     if (target.id==='factor') state.factor=Math.max(-4,Math.min(4,target.valueAsNumber));
@@ -296,3 +302,48 @@ const example=taskIndex!==null && /^\d+$/.test(taskIndex) ? taskBank[Number(task
 if (params.get('mode')==='basis') loadExample({mode:'basis',...presets.spaceBasis});
 else activate('points');
 if (example) loadExample(example);
+
+const lessonSelect=$('lessonSelect');
+const lessonCanvas=$('lessonCanvas');
+let lessonVariant=0;
+for(const [id,lesson] of Object.entries(lessons)) lessonSelect.add(new Option(lesson.title,id));
+function redrawLesson() {
+  const lesson=lessons[lessonSelect.value];
+  if (!lesson?.variants) return;
+  const data=lesson.variants[lessonVariant][1]();
+  drawDiagram(lessonCanvas,data);
+  $('lessonCaption').textContent=data.caption;
+  lessonCanvas.setAttribute('aria-label',data.caption);
+}
+function selectLesson() {
+  const lesson=lessons[lessonSelect.value];
+  lessonVariant=0;
+  $('lessonDiagram').hidden=!lesson?.variants;
+  $('lab').hidden=Boolean(lesson?.variants);
+  $('lessonText').textContent=lesson?.text??'';
+  $('lessonPractice').hidden=!lesson;
+  if (!lesson) return;
+  $('lessonPractice').href='./practice.html?topic='+lesson.topic;
+  if (lesson.setup) loadExample(lesson.setup);
+  if (lesson.variants) {
+    $('lessonVariants').replaceChildren(...lesson.variants.map(([title],i)=>{
+      const button=document.createElement('button');
+      button.textContent=title;
+      button.setAttribute('aria-pressed',i===0);
+      button.onclick=()=>{
+        lessonVariant=i;
+        for(const sibling of $('lessonVariants').children) sibling.setAttribute('aria-pressed',sibling===button);
+        redrawLesson();
+      };
+      return button;
+    }));
+    redrawLesson();
+  }
+}
+lessonSelect.onchange=selectLesson;
+new ResizeObserver(redrawLesson).observe(lessonCanvas);
+const lessonId=params.get('lesson');
+if (Object.hasOwn(lessons,lessonId)) {
+  lessonSelect.value=lessonId;
+  selectLesson();
+}
